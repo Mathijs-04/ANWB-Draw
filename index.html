@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANWB Draw · Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <style>
+    body { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; }
+    .hub { width: 100%; max-width: 920px; }
+    .hub h1 { margin: 1.2rem 0 .8rem; }
+    .hub > p { max-width: 38em; }
+    .hub__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-top: 2.2rem; }
+    .hub__card { padding: 1.6rem; display: grid; gap: .8rem; align-content: start; }
+    .hub__card--draw { background: var(--yellow); transform: rotate(-1deg); }
+    .hub__card--screen { background: var(--sky); transform: rotate(1deg); }
+    .hub__card h2 { font-size: 1.8rem; }
+    .hub__card p { color: var(--navy); }
+    .hub__card .btn { justify-self: start; margin-top: .4rem; }
+    .hub__foot { margin-top: 2.6rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; color: var(--muted); font-size: .95rem; }
+    @media (max-width: 640px) { .hub__grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="hub">
+    <span class="brand__tag">ANWB Draw</span>
+    <h1>Demo</h1>
+    <p>Twee onderdelen in één demo. Open ze naast elkaar in dezelfde browser: een voertuig dat je tekent, rijdt direct het grote scherm op.</p>
+
+    <div class="hub__grid">
+      <section class="card hub__card hub__card--draw">
+        <h2>Tekenen</h2>
+        <p>Voor je laptop of telefoon. Vertel iets over jezelf, teken een voertuig en stuur het de weg op.</p>
+        <a class="btn btn--navy" href="teken/">Open de tekenapp <span class="btn__icon"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/></svg></span></a>
+      </section>
+      <section class="card hub__card hub__card--screen">
+        <h2>Het grote scherm</h2>
+        <p>Voor het scherm op kantoor. Tik op een voertuig om te zien wie hem tekende en zeg hoi.</p>
+        <a class="btn" href="scherm/" target="_blank" rel="noopener">Open het scherm <span class="btn__icon"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span></a>
+      </section>
+    </div>
+
+    <div class="hub__foot">
+      <p>Tip: met <code>scherm/?idle=15</code> verschijnt de oproep na 15 seconden stilte, of druk op <kbd>i</kbd>.</p>
+      <button class="link" type="button" id="reset">Getekende voertuigen wissen</button>
+      <span id="reset-msg" role="status"></span>
+    </div>
+  </main>
+
+  <script type="module">
+    import { resetDemo, userCharacters } from './assets/js/store.js';
+    const btn = document.getElementById('reset');
+    const msg = document.getElementById('reset-msg');
+    btn.addEventListener('click', () => {
+      const n = userCharacters().length;
+      if (!n) { msg.textContent = 'Er zijn nog geen getekende voertuigen.'; return; }
+      if (!confirm(`${n} getekende voertuig(en) uit deze browser wissen? De voorbeeldvoertuigen blijven staan.`)) return;
+      resetDemo();
+      msg.textContent = 'Gewist.';
+    });
+  </script>
+</body>
+</html>

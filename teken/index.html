@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANWB Draw · Teken je voertuig</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/teken.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ANWB Draw, terug naar start"><span class="brand__tag">ANWB Draw</span></a>
+    <nav class="topnav" aria-label="Hoofdmenu">
+      <button class="pill topnav__extra" type="button" data-go="uitleg">Zo werkt het</button>
+      <a class="pill topnav__extra" href="../scherm/" target="_blank" rel="noopener">Het grote scherm</a>
+      <button class="pill pill--yellow" type="button" data-go="vertel">Begin met tekenen!</button>
+    </nav>
+  </header>
+
+  <main id="app">
+
+    <!-- ============ 1. Start ============ -->
+    <section class="step step--start" data-step="start" aria-labelledby="h-start">
+      <div class="wrap start">
+        <div class="start__intro">
+          <span class="badge badge--white">Thema van december: ontwerp een nieuw ANWB voertuig</span>
+          <h1 id="h-start" tabindex="-1">Teken je eigen <span class="hl">voertuig.</span></h1>
+          <p class="lead">Vertel er iets over jezelf bij en stuur hem de weg op. Even later rijdt hij over de grote schermen op kantoor, tussen de voertuigen van je collega's.</p>
+        </div>
+        <div class="start__choices">
+          <article class="choice-card choice-card--new">
+            <span class="badge badge--white">Eerste keer</span>
+            <div class="choice-card__pip" data-mascot="pink"></div>
+            <h2>Ik ben nieuw hier</h2>
+            <p>In drie korte stappen zie je wat ANWB Draw is en waarom collega's meedoen.</p>
+            <button class="btn btn--navy" type="button" data-start="nieuw">Vertel me meer <span class="btn__icon"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+          </article>
+          <article class="choice-card choice-card--known">
+            <span class="badge badge--white">Al eens getekend</span>
+            <div class="choice-card__pip" data-mascot="green"></div>
+            <h2>Ik ken het al</h2>
+            <p>Je weet hoe het werkt. Vul je gegevens in en ga direct tekenen.</p>
+            <button class="btn btn--yellow" type="button" data-start="bekend">Meteen beginnen <span class="btn__icon"><svg class="i"><use href="#i-pencil"/></svg></span></button>
+          </article>
+        </div>
+      </div>
+      <div class="road-strip" data-strip="start" aria-hidden="true"><div class="road-strip__road"></div></div>
+    </section>
+
+    <!-- ============ 2. Uitleg (alleen voor nieuwe mensen) ============ -->
+    <section class="step" data-step="uitleg" aria-labelledby="h-uitleg" hidden>
+      <div class="wrap uitleg">
+        <span class="badge" id="uitleg-count">Zo werkt het, 1 van 3</span>
+
+        <div class="slides">
+          <article class="slide card" data-slide="0">
+            <div class="slide__text">
+              <h2 id="h-uitleg" tabindex="-1">Waarom teken je een <span class="hl">voertuig?</span></h2>
+              <p>Bij de ANWB werken duizenden mensen. Als je net begint, ken je nog bijna niemand. Met een tekening stel je jezelf voor, zonder dat je meteen een praatje hoeft te maken.</p>
+              <p>Collega's zien jouw voertuig voorbijrijden, tikken erop en lezen wie je bent. Zo heb je al een gespreksonderwerp voordat je elkaar spreekt.</p>
+            </div>
+            <figure class="slide__pip">
+              <div data-mascot="butter-hat"></div>
+              <figcaption>Hoi, ik ben Pip. Ik reed hier ook ooit voor het eerst rond.</figcaption>
+            </figure>
+          </article>
+
+          <article class="slide card" data-slide="1" hidden>
+            <h2>Zo werkt het</h2>
+            <ol class="howto">
+              <li class="howto__item howto__item--yellow">
+                <span class="howto__num">1</span>
+                <h3>Vertel</h3>
+                <p>Je naam, je afdeling en iets over jezelf. Een hobby, je werk of een project.</p>
+              </li>
+              <li class="howto__item">
+                <span class="howto__num">2</span>
+                <h3>Teken</h3>
+                <p>Ontwerp je voertuig en kies hoe hij beweegt: rijden, vliegen, stuiteren of nog iets anders.</p>
+              </li>
+              <li class="howto__item howto__item--sky">
+                <span class="howto__num">3</span>
+                <h3>Ontmoet</h3>
+                <p>Je voertuig rijdt over de grote schermen. Collega's tikken erop en zeggen hoi.</p>
+              </li>
+            </ol>
+          </article>
+
+          <article class="slide card" data-slide="2" hidden>
+            <div class="slide__text">
+              <h2>Het thema van december</h2>
+              <p class="slide__theme">Ontwerp een nieuw ANWB voertuig.</p>
+              <p>Hoe zou de Wegenwacht er over twintig jaar uitzien? Of bedenk iets wat nog niemand heeft bedacht. Een paar ideeën om mee te beginnen:</p>
+              <ul class="ideas">
+                <li>Een Wegenwacht-scooter met vleugels</li>
+                <li>Een caravan op pootjes</li>
+                <li>Een pechhulp-duikboot</li>
+                <li>Een fietsbus voor je hele team</li>
+              </ul>
+              <p class="slide__note">Volgende maand is er een nieuw thema. Dan maken de voertuigen plaats voor nieuwe tekeningen.</p>
+            </div>
+            <div class="slide__sticker"><span class="sticker">Mooi hoeft niet. Wiebelig mag gewoon!</span></div>
+          </article>
+        </div>
+
+        <div class="uitleg__nav">
+          <button class="link" type="button" data-skip>Overslaan</button>
+          <div class="dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span></div>
+          <button class="btn btn--navy" type="button" data-next>Volgende <span class="btn__icon"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. Vertel ============ -->
+    <section class="step" data-step="vertel" aria-labelledby="h-vertel" hidden>
+      <div class="wrap two-col">
+        <div class="col-main">
+          <span class="badge">Stap 1 van 4</span>
+          <h1 id="h-vertel" tabindex="-1">Vertel iets over <span class="hl">jezelf.</span></h1>
+          <p class="lead lead--s">Dit komt bij je voertuig te staan. Collega's lezen het als ze erop tikken.</p>
+
+          <form id="form-vertel" class="form" novalidate>
+            <div class="form__row">
+              <div class="field">
+                <label class="field__label" for="f-name">Je naam</label>
+                <input class="input" id="f-name" name="name" autocomplete="name" placeholder="Voor- en achternaam" required>
+                <p class="field__error" id="e-name" hidden>Vul je naam in, dan weten collega's wie je bent.</p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="f-dept">Afdeling</label>
+                <select class="select" id="f-dept" name="department" required>
+                  <option value="">Kies je afdeling</option>
+                  <option>Wegenwacht</option>
+                  <option>IT & Innovatie</option>
+                  <option>Marketing & Communicatie</option>
+                  <option>Klantenservice</option>
+                  <option>Reizen</option>
+                  <option>Verzekeringen</option>
+                  <option>Juridisch advies</option>
+                  <option>Data & Analytics</option>
+                  <option>HR</option>
+                  <option>Financiën</option>
+                  <option>Facilitair</option>
+                  <option>Een andere afdeling</option>
+                </select>
+                <p class="field__error" id="e-dept" hidden>Kies je afdeling.</p>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <div class="field">
+                <label class="field__label" for="f-role">Wat doe je? <small>(mag leeg)</small></label>
+                <input class="input" id="f-role" name="role" placeholder="Bijvoorbeeld wegenwachter of developer">
+              </div>
+              <div class="field">
+                <label class="field__label" for="f-tenure">Hoe lang werk je bij de ANWB?</label>
+                <select class="select" id="f-tenure" name="tenure">
+                  <option value="">Kies een periode</option>
+                  <option>Net begonnen</option>
+                  <option>Minder dan een jaar</option>
+                  <option>1 tot 5 jaar</option>
+                  <option>5 tot 10 jaar</option>
+                  <option>Langer dan 10 jaar</option>
+                </select>
+              </div>
+            </div>
+
+            <fieldset class="field fieldset">
+              <legend class="field__label">Waar wil je over vertellen?</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="topic" value="hobby" checked><span>Hobby</span></label>
+                <label class="choice"><input type="radio" name="topic" value="mezelf"><span>Over mezelf</span></label>
+                <label class="choice"><input type="radio" name="topic" value="project"><span>Een project</span></label>
+                <label class="choice"><input type="radio" name="topic" value="werk"><span>Mijn werk</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <div class="field__top">
+                <label class="field__label" for="f-msg">Je boodschap</label>
+                <span class="field__hint" id="msg-count" aria-live="polite">0 / 160</span>
+              </div>
+              <textarea class="textarea" id="f-msg" name="message" maxlength="160" required></textarea>
+              <p class="field__error" id="e-msg" hidden>Schrijf een korte boodschap. Eén zin is genoeg.</p>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn--plain-left" type="button" data-go="start"><span class="btn__icon"><svg class="i"><use href="#i-back"/></svg></span> Vorige</button>
+              <button class="btn btn--navy" type="submit">Naar tekenen <span class="btn__icon"><svg class="i"><use href="#i-pencil"/></svg></span></button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="col-side" aria-label="Voorbeeld van je Draw-pas">
+          <p class="side-label">Zo ziet je Draw-pas eruit</p>
+          <div data-pass="live"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 4. Teken ============ -->
+    <section class="step" data-step="teken" aria-labelledby="h-teken" hidden>
+      <div class="wrap draw">
+        <div class="draw__head">
+          <div>
+            <span class="badge">Stap 2 van 4</span>
+            <h1 id="h-teken" tabindex="-1">Teken je voertuig</h1>
+            <p class="lead lead--s">Laat hem naar rechts rijden, dan kijkt hij op het scherm de goede kant op. Dikke lijnen zie je van ver het best.</p>
+          </div>
+          <span class="sticker sticker--draw" aria-hidden="true">Wiebelig mag gewoon!</span>
+        </div>
+
+        <div class="draw__layout">
+          <div class="toolbar" role="toolbar" aria-label="Tekengereedschap">
+            <div class="toolbar__group" role="radiogroup" aria-label="Kleur" id="colors"></div>
+            <div class="toolbar__group" role="radiogroup" aria-label="Lijndikte" id="sizes"></div>
+            <div class="toolbar__group toolbar__group--actions">
+              <button class="tool" type="button" id="t-eraser" aria-pressed="false"><svg class="i"><use href="#i-eraser"/></svg><span>Gum</span></button>
+              <button class="tool" type="button" id="t-undo"><svg class="i"><use href="#i-undo"/></svg><span>Terug</span></button>
+              <button class="tool" type="button" id="t-clear"><svg class="i"><use href="#i-trash"/></svg><span>Wissen</span></button>
+            </div>
+          </div>
+
+          <div class="paper">
+            <canvas id="canvas" aria-label="Tekenvel. Teken met je muis, vinger of pen."></canvas>
+            <div class="paper__dir" aria-hidden="true">rijrichting <svg class="i"><use href="#i-arrow"/></svg></div>
+            <div class="paper__ground" aria-hidden="true"><span>de weg</span></div>
+            <p class="paper__empty" id="paper-empty" aria-hidden="true">Begin hier met tekenen</p>
+          </div>
+        </div>
+
+        <div class="draw__foot">
+          <p class="field__error" id="e-draw" role="alert" hidden></p>
+          <div class="actions">
+            <button class="btn btn--plain-left" type="button" data-go="vertel"><span class="btn__icon"><svg class="i"><use href="#i-back"/></svg></span> Vorige</button>
+            <button class="btn btn--navy" type="button" id="draw-done">Klaar, kies een beweging <span class="btn__icon"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. Beweging + naam ============ -->
+    <section class="step" data-step="beweging" aria-labelledby="h-beweging" hidden>
+      <div class="wrap">
+        <span class="badge">Stap 3 van 4</span>
+        <h1 id="h-beweging" tabindex="-1">Hoe komt hij <span class="hl">vooruit?</span></h1>
+        <p class="lead lead--s">Kies hoe je voertuig over het scherm beweegt. Vliegers en zwevers vind je in de lucht, de rest op de weg.</p>
+
+        <fieldset class="moves" id="moves">
+          <legend class="sr-only">Beweging</legend>
+        </fieldset>
+
+        <div class="name-row">
+          <div class="field">
+            <label class="field__label" for="f-vname">Hoe heet je voertuig?</label>
+            <div class="name-row__input">
+              <input class="input" id="f-vname" maxlength="22" placeholder="Bijvoorbeeld Wiebelwagen" autocomplete="off">
+              <button class="btn btn--plain" type="button" id="name-dice"><svg class="i"><use href="#i-dice"/></svg> Verzin er een</button>
+            </div>
+            <p class="field__error" id="e-vname" hidden>Geef je voertuig een naam. Verzinnen mag ook met de knop.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn--plain-left" type="button" data-go="teken"><span class="btn__icon"><svg class="i"><use href="#i-back"/></svg></span> Vorige</button>
+          <button class="btn btn--navy" type="button" id="move-done">Bekijk je Draw-pas <span class="btn__icon"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. Controleren + versturen ============ -->
+    <section class="step" data-step="check" aria-labelledby="h-check" hidden>
+      <div class="wrap two-col two-col--check">
+        <div class="col-main">
+          <span class="badge">Stap 4 van 4</span>
+          <h1 id="h-check" tabindex="-1">Klaar voor <span class="hl">de weg?</span></h1>
+          <p class="lead lead--s">Dit is je Draw-pas. Collega's zien deze informatie als ze op je voertuig tikken.</p>
+          <ul class="edit-links">
+            <li><button class="link" type="button" data-go="teken">Tekening aanpassen</button></li>
+            <li><button class="link" type="button" data-go="beweging">Beweging of naam aanpassen</button></li>
+            <li><button class="link" type="button" data-go="vertel">Gegevens aanpassen</button></li>
+          </ul>
+          <div class="actions actions--start">
+            <button class="btn btn--navy btn--lg" type="button" id="send">Stuur hem de weg op <span class="btn__icon"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+          </div>
+        </div>
+        <div class="col-side">
+          <div data-pass="final"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 7. Klaar ============ -->
+    <section class="step step--done" data-step="klaar" aria-labelledby="h-klaar" hidden>
+      <div class="wrap done">
+        <div class="done__main">
+          <span class="badge badge--green"><svg class="i"><use href="#i-check"/></svg> Verstuurd</span>
+          <h1 id="h-klaar" tabindex="-1"><span id="done-name">Je voertuig</span> is <span class="hl">onderweg!</span></h1>
+          <p class="lead">Over ongeveer een minuut rijdt hij over de grote schermen op kantoor. Loop er eens langs, tik op een voertuig van een collega en zeg hoi.</p>
+          <div class="actions actions--start">
+            <a class="btn btn--navy btn--lg" id="to-screen" href="../scherm/" target="_blank" rel="noopener">Bekijk het grote scherm <span class="btn__icon"><svg class="i"><use href="#i-monitor"/></svg></span></a>
+          </div>
+          <div class="done__links">
+            <button class="link" type="button" id="again">Nog eentje tekenen</button>
+            <button class="link" type="button" data-go="start">Terug naar start</button>
+          </div>
+        </div>
+        <aside class="card done__where" aria-labelledby="h-where">
+          <h2 id="h-where">Hier rijdt hij vandaag</h2>
+          <ul class="screens">
+            <li><svg class="i"><use href="#i-monitor"/></svg><div><strong>Lobby</strong><span>Begane grond, bij de ingang</span></div></li>
+            <li><svg class="i"><use href="#i-monitor"/></svg><div><strong>Koffiehoek</strong><span>2e verdieping, naast de lift</span></div></li>
+            <li><svg class="i"><use href="#i-monitor"/></svg><div><strong>Kantine</strong><span>1e verdieping</span></div></li>
+          </ul>
+        </aside>
+      </div>
+      <div class="road-strip road-strip--tall" data-strip="done" aria-hidden="true"><div class="road-strip__road"></div></div>
+    </section>
+  </main>
+
+  <div class="flyoff" id="flyoff" aria-hidden="true"></div>
+
+  <script type="module" src="../assets/js/teken.js"></script>
+</body>
+</html>
