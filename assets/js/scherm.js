@@ -205,11 +205,20 @@ function burst(it, emoji) {
   }
 }
 
+// Bubble size is cached: reading offsetWidth every frame (after the parade wrote its
+// transforms) would force a full layout pass per frame.
+const bubbleSize = { w: 0, h: 0 };
+new ResizeObserver(([e]) => {
+  const b = e.borderBoxSize?.[0];
+  bubbleSize.w = b ? b.inlineSize : bubble.offsetWidth;
+  bubbleSize.h = b ? b.blockSize : bubble.offsetHeight;
+}).observe(bubble);
+
 function placeBubble() {
   if (!openItem) return;
   const it = openItem;
   const W = parade.W, H = parade.H;
-  const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+  const bw = bubbleSize.w || bubble.offsetWidth, bh = bubbleSize.h || bubble.offsetHeight;
   const gap = H * 0.035;
   const cx = it.x + it.w / 2;
   const below = it.lane === 'sky';

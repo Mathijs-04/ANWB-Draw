@@ -38,7 +38,8 @@ export function pose(id, t, dist, h, k = 1) {
 }
 
 export function applyPose(bodyEl, ps) {
-  bodyEl.style.transformOrigin = ps.origin;
+  // The origin is fixed per movement: only write it when it changes.
+  if (bodyEl._origin !== ps.origin) { bodyEl.style.transformOrigin = ps.origin; bodyEl._origin = ps.origin; }
   bodyEl.style.transform = `rotate(${ps.rot.toFixed(2)}deg) scale(${ps.sx.toFixed(3)}, ${ps.sy.toFixed(3)})`;
 }
 
