@@ -11,7 +11,6 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 const state = {
-  isNew: false,
   maker: { name: '', department: '', role: '', tenure: '' },
   topic: 'hobby',
   message: '',
@@ -24,8 +23,6 @@ const state = {
 /* ---------- Mascots ---------- */
 const MASCOTS = {
   pink: () => mascot({ color: PASTEL.pink, ball: '#f4a88c', seed: 4 }),
-  green: () => mascot({ color: PASTEL.green, ball: '#9b6ad6', seed: 9 }),
-  'butter-hat': () => mascot({ color: PASTEL.butter, top: 'hat', seed: 12 }),
 };
 for (const el of $$('[data-mascot]')) el.innerHTML = MASCOTS[el.dataset.mascot]();
 
@@ -37,6 +34,7 @@ let current = null;
 
 const makerReady = () => state.maker.name && state.maker.department && state.message;
 function resolve(name) {
+  if (name === 'check' && state.sent) return 'klaar';
   if (name === 'klaar' && !state.sent) return 'start';
   if (['teken', 'beweging', 'check'].includes(name) && !makerReady()) return 'vertel';
   if (['beweging', 'check'].includes(name) && !state.drawing) return 'teken';
@@ -50,10 +48,13 @@ function go(name, { push = true } = {}) {
   if (current) leave[current]?.();
   for (const s of steps) s.hidden = s.dataset.step !== name;
   current = name;
+  document.body.dataset.step = name;
+  $('#progress').textContent = ({ vertel: '1 / 4 · Jij', teken: '2 / 4 · Tekenen', beweging: '3 / 4 · Bewegen', check: '4 / 4 · Je Draw-pas', klaar: 'Onderweg!' })[name] || 'Jouw voertuig, jouw verhaal';
+  saveDraft();
   if (push) history.pushState({ step: name }, '', '#' + name);
   window.scrollTo(0, 0);
   enter[name]?.();
-  const h = $(`[data-step="${name}"] [tabindex="-1"]`);
+  const h = $(`.step[data-step="${name}"] [tabindex="-1"]`);
   h?.focus({ preventScroll: true });
 }
 
@@ -62,7 +63,6 @@ document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-go]');
   if (!btn) return;
   let target = btn.dataset.go;
-  if (target === 'uitleg') showSlide(0);
   go(target);
 });
 
@@ -82,35 +82,15 @@ enter.start = () => {
     startStrip = makeStrip($('[data-strip="start"]'), seeds.filter((c) => pick.includes(c.id)));
   }
   startStrip.layout();
-  startStrip.start();
+  startStrip.step(0);
+  if (!prefersReducedMotion()) startStrip.start();
 };
 leave.start = () => startStrip?.stop();
 
 $$('[data-start]').forEach((b) => b.addEventListener('click', () => {
-  state.isNew = b.dataset.start === 'nieuw';
-  if (state.isNew && !state.maker.tenure) { $('#f-tenure').value = 'Net begonnen'; state.maker.tenure = 'Net begonnen'; }
-  if (state.isNew) { showSlide(0); go('uitleg'); } else go('vertel');
+  if (state.sent) resetDrawing();
+  go(b.dataset.start === 'nieuw' ? 'uitleg' : 'vertel');
 }));
-
-/* ---------- Uitleg ---------- */
-let slide = 0;
-const slides = $$('[data-slide]');
-const nextBtn = $('[data-next]');
-function showSlide(i) {
-  slide = i;
-  slides.forEach((s, k) => { s.hidden = k !== i; });
-  $$('.dots span').forEach((d, k) => d.classList.toggle('is-on', k === i));
-  $('#uitleg-count').textContent = `Zo werkt het, ${i + 1} van ${slides.length}`;
-  const last = i === slides.length - 1;
-  nextBtn.innerHTML = last
-    ? `Snap ik, ik ga beginnen <span class="btn__icon">${icon('pencil')}</span>`
-    : `Volgende <span class="btn__icon">${icon('arrow')}</span>`;
-}
-nextBtn.addEventListener('click', () => {
-  if (slide < slides.length - 1) showSlide(slide + 1);
-  else go('vertel');
-});
-$('[data-skip]').addEventListener('click', () => go('vertel'));
 
 /* ---------- Draw-pas ---------- */
 function passHTML({ animate = false } = {}) {
@@ -135,7 +115,7 @@ function passHTML({ animate = false } = {}) {
       <blockquote class="pass__msg ${state.message ? '' : 'is-placeholder'}">${state.message ? '“' + esc(state.message) + '”' : 'Je boodschap verschijnt hier.'}</blockquote>
     </article>`;
 }
-const renderLivePass = () => { $('[data-pass="live"]').innerHTML = passHTML(); };
+
 
 /* ---------- Vertel (formulier) ---------- */
 const form = $('#form-vertel');
@@ -160,7 +140,7 @@ function readForm() {
 }
 form.addEventListener('input', (e) => {
   readForm();
-  renderLivePass();
+  saveDraft();
   const f = e.target;
   if (f.getAttribute('aria-invalid') === 'true' && f.value.trim()) setError(f, null);
 });
@@ -181,7 +161,7 @@ form.addEventListener('submit', (e) => {
   if (first) { first.focus(); return; }
   go('teken');
 });
-enter.vertel = () => { readForm(); renderLivePass(); };
+enter.vertel = readForm;
 
 /* ---------- Teken ---------- */
 const COLORS = [
@@ -205,6 +185,8 @@ const sketch = new Sketch($('#canvas'), {
     clearBtn.disabled = !sketch.canUndo;
     drawError.hidden = true;
     warnedSmall = false;
+    state.drawing = null;
+    saveDraft();
   },
 });
 sketch.size = SIZES[1][1];
@@ -213,8 +195,16 @@ undoBtn.disabled = clearBtn.disabled = true;
 function radioGroup(container, items, render, onPick) {
   container.innerHTML = items.map(render).join('');
   const btns = $$('button', container);
+  btns.forEach(b => { b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1; });
+  container.addEventListener('keydown', e => {
+    const index = btns.indexOf(document.activeElement);
+    if (index < 0 || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : (index + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1) + btns.length) % btns.length;
+    btns[next].click(); btns[next].focus();
+  });
   btns.forEach((b, i) => b.addEventListener('click', () => {
-    btns.forEach((o) => o.setAttribute('aria-checked', String(o === b)));
+    btns.forEach((o) => { o.setAttribute('aria-checked', String(o === b)); o.tabIndex = o === b ? 0 : -1; });
     onPick(items[i]);
   }));
 }
@@ -283,11 +273,11 @@ movesEl.insertAdjacentHTML('beforeend', MOVEMENTS.map((m) => `
       </span>
     </span>
   </label>`).join(''));
-movesEl.addEventListener('change', (e) => { state.movement = e.target.value; });
+movesEl.addEventListener('change', (e) => { state.movement = e.target.value; saveDraft(); });
 
 let previewRaf = 0;
 function startPreviews() {
-  const k = prefersReducedMotion() ? 0.25 : 1;
+  const k = prefersReducedMotion() ? 0 : 1;
   const items = $$('.move__stage', movesEl).map((stage) => {
     const m = movementById(stage.dataset.move);
     const el = $('.char', stage);
@@ -306,14 +296,15 @@ function startPreviews() {
       let w = h * state.drawing.aspect;
       if (w > W * 0.45) { w = W * 0.45; h = w / state.drawing.aspect; }
       const v = it.m.speed * W / 100 * 2.4 * (k < 1 ? 0.4 : 1);
-      it.x += v * dt; it.dist += v * dt; it.t += dt;
+      if (prefersReducedMotion()) it.x = (W - w) / 2;
+      else { it.x += v * dt; it.dist += v * dt; it.t += dt; }
       if (it.x > W + 10) it.x = -w - 10;
       const base = sky ? H * 0.42 + h / 2 : H - 14;
       const ps = pose(it.m.id, it.t, it.dist, h, k);
       Object.assign(it.el.style, { width: w + 'px', height: h + 'px', transform: `translate3d(${it.x}px, ${base - h + ps.y}px, 0)` });
       applyPose(it.body, ps);
     }
-    previewRaf = requestAnimationFrame(tick);
+    if (!prefersReducedMotion()) previewRaf = requestAnimationFrame(tick);
   };
   previewRaf = requestAnimationFrame(tick);
 }
@@ -321,8 +312,11 @@ enter.beweging = startPreviews;
 leave.beweging = () => cancelAnimationFrame(previewRaf);
 
 const vname = $('#f-vname');
+vname.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#move-done').click(); }
+});
 vname.setAttribute('aria-describedby', 'e-vname');
-vname.addEventListener('input', () => { if (vname.value.trim()) { vname.setAttribute('aria-invalid', 'false'); $('#e-vname').hidden = true; } });
+vname.addEventListener('input', () => { state.vehicleName = vname.value.trim(); saveDraft(); if (vname.value.trim()) { vname.setAttribute('aria-invalid', 'false'); $('#e-vname').hidden = true; } });
 
 $('#move-done').addEventListener('click', () => {
   state.vehicleName = vname.value.trim();
@@ -348,7 +342,7 @@ enter.check = () => {
     const ps = pose(state.movement, t, dist, img.clientHeight || 100, k);
     img.style.transformOrigin = ps.origin;
     img.style.transform = `translateY(${ps.y * 0.5}px) rotate(${ps.rot}deg) scale(${ps.sx}, ${ps.sy})`;
-    checkRaf = requestAnimationFrame(tick);
+    if (!prefersReducedMotion()) checkRaf = requestAnimationFrame(tick);
   };
   checkRaf = requestAnimationFrame(tick);
   $('#send').disabled = false;
@@ -357,7 +351,9 @@ leave.check = () => cancelAnimationFrame(checkRaf);
 
 $('#send').addEventListener('click', async () => {
   const btn = $('#send');
+  if (state.sent) { go('klaar'); return; }
   btn.disabled = true;
+  $('#send-error').hidden = true;
   const c = {
     id: 'u-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     vehicleName: state.vehicleName,
@@ -374,10 +370,12 @@ $('#send').addEventListener('click', async () => {
     addCharacter(c);
   } catch {
     btn.disabled = false;
-    alert('Je voertuig kon niet worden opgeslagen in deze browser. Wis de demo via de startpagina en probeer het opnieuw.');
+    $('#send-error').textContent = 'Opslaan lukt niet. Je tekening blijft hier staan. Probeer het opnieuw of controleer de opslagruimte van je browser.';
+    $('#send-error').hidden = false;
     return;
   }
   state.sent = c;
+  saveDraft();
   await flyOff($('[data-pass="final"] img'));
   go('klaar');
 });
@@ -412,22 +410,60 @@ enter.klaar = () => {
   doneStrip = makeStrip($('[data-strip="done"]'), seeds, { speedScale: 1.1 });
   doneStrip.add(c, { x: doneStrip.W * 0.12 });
   doneStrip.tag(c.id, 'Jouw voertuig');
-  doneStrip.start();
+  doneStrip.step(0);
+  if (!prefersReducedMotion()) doneStrip.start();
 };
 leave.klaar = () => doneStrip?.stop();
 
-$('#again').addEventListener('click', () => {
+function resetDrawing() {
   sketch.clear();
   state.drawing = null;
   state.vehicleName = '';
   state.sent = null;
   vname.value = '';
+}
+$('#again').addEventListener('click', () => {
+  resetDrawing();
   go('teken');
 });
 
-/* ---------- Boot ---------- */
+/* ---------- Concept: alleen in dit tabblad, ook na verversen ---------- */
+const DRAFT_KEY = 'anwbdraw.mobile.draft.v1';
+function saveDraft() {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, state, strokes: sketch.strokes, step: current }));
+    $('#save-status').hidden = true;
+  } catch {
+    $('#save-status').textContent = 'Je concept kan niet worden bewaard. Houd dit tabblad open.';
+    $('#save-status').hidden = false;
+  }
+}
+function restoreDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+    if (!draft || draft.version !== 1 || !draft.state?.maker || !Array.isArray(draft.strokes)) return null;
+    Object.assign(state, draft.state);
+    for (const [name, value] of Object.entries(state.maker)) form.elements.namedItem(name).value = value;
+    form.elements.namedItem('topic').value = state.topic;
+    msg.value = state.message;
+    vname.value = state.vehicleName;
+    sketch.strokes = draft.strokes;
+    sketch.redraw();
+    paper.classList.toggle('has-ink', sketch.canUndo);
+    undoBtn.disabled = clearBtn.disabled = !sketch.canUndo;
+    state.drawing = sketch.export();
+    const selected = $$('input', movesEl).find(el => el.value === state.movement);
+    if (selected) selected.checked = true;
+    return draft.step;
+  } catch { return null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { sketch.up(); saveDraft(); leave[current]?.(); }
+  else enter[current]?.();
+});
+addEventListener('pagehide', () => { sketch.up(); saveDraft(); });
+const restored = restoreDraft();
 readForm();
-const initial = location.hash.slice(1);
-history.replaceState({ step: 'start' }, '', location.pathname + location.search);
-go(initial === 'uitleg' ? 'uitleg' : 'start', { push: false });
-if (initial === 'uitleg') showSlide(0);
+const initial = resolve(location.hash.slice(1) || restored || 'start');
+history.replaceState({ step: initial }, '', '#' + initial);
+go(initial, { push: false });

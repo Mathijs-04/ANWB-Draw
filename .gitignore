@@ -2,3 +2,17 @@ _site/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+
+# Local secrets, tooling and generated artifacts
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+.playwright/
+.test-output/
+*.log
+*.local
+.codex/
+.aws/

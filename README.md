@@ -1,11 +1,32 @@
-# ANWB Draw: demo prototype
+# ANWB Draw — V1.001 Mobile First
+
+De tekenapp is opnieuw ingedeeld voor smartphones in portretmodus. Lees [AGENTS.md](AGENTS.md) en [HANDOVER.md](HANDOVER.md) voor ontwikkelregels, inventarisatie en status. De grote-schermweergave en het gedeelde voertuigformaat blijven behouden.
+
+Start lokaal met Node 22 of nieuwer, zonder dependencies:
+
+```powershell
+node scripts/serve.cjs
+```
+
+Open http://127.0.0.1:5173/teken/. Productie-uitvoer maken en controleren:
+
+```powershell
+node scripts/build.cjs
+node scripts/serve.cjs _site
+# In een tweede terminal; standaard Microsoft Edge op Windows:
+node scripts/mobile-check.cjs
+```
+
+Gebruik desgewenst `BROWSER_PATH` voor een andere Chromium-browser. `--screenshot` schrijft één gecombineerd overzicht naar `docs/mobile-v1.png`. De controle gebruikt een geïsoleerd profiel onder `.test-output/`. Het concept blijft binnen het tabblad bewaard na verversen; verzonden voertuigen blijven in lokale browseropslag. Er is nog geen verbinding tussen verschillende apparaten.
+
+## Oorspronkelijke demo en schermfuncties
 
 Front-end-only demo of the two ANWB Draw interfaces. December theme: *Ontwerp een nieuw ANWB voertuig*.
 
 | Path | What it is |
 | --- | --- |
 | `/` | Demo hub: links to both apps, plus a button that clears drawn vehicles |
-| `/teken/` | Draw flow (laptop or phone): start → tutorial for new users → info + message → draw → movement + name → Draw-pas review → send → call to action |
+| `/teken/` | Mobiele flow: start → optionele uitleg → gegevens → tekenen → beweging + naam → Draw-pas → verzenden |
 | `/scherm/` | Big screen: vehicles drive, fly, bounce, float, roll and crawl. Tap one for its details and to send a reaction. After a period of no activity a "Tik op mij!" hint points at a vehicle |
 
 ## Run locally

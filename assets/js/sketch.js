@@ -17,6 +17,7 @@ export class Sketch {
     canvas.addEventListener('pointermove', (e) => this.move(e));
     canvas.addEventListener('pointerup', (e) => this.up(e));
     canvas.addEventListener('pointercancel', (e) => this.up(e));
+    canvas.addEventListener('lostpointercapture', (e) => this.up(e));
   }
 
   pos(e) {
@@ -36,6 +37,8 @@ export class Sketch {
 
   down(e) {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    if (this.cur || e.isPrimary === false) return;
+    this.pointerId = e.pointerId;
     e.preventDefault();
     this.c.setPointerCapture?.(e.pointerId);
     const p = this.pos(e);
@@ -48,7 +51,7 @@ export class Sketch {
   }
 
   move(e) {
-    if (!this.cur) return;
+    if (!this.cur || e.pointerId !== this.pointerId) return;
     const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     this.style(this.cur);
     for (const ev of events.length ? events : [e]) {
@@ -63,9 +66,11 @@ export class Sketch {
     }
   }
 
-  up() {
-    if (!this.cur) return;
+  up(e) {
+    if (!this.cur || (e && e.pointerId !== this.pointerId)) return;
+    if (e?.type === 'pointerup') this.move(e);
     this.cur = null;
+    this.pointerId = null;
     this.redraw();
     this.onChange();
   }
@@ -97,8 +102,8 @@ export class Sketch {
     this.ctx.globalCompositeOperation = 'source-over';
   }
 
-  undo() { this.strokes.pop(); this.redraw(); this.onChange(); }
-  clear() { this.strokes = []; this.redraw(); this.onChange(); }
+  undo() { this.up(); this.strokes.pop(); this.redraw(); this.onChange(); }
+  clear() { this.up(); this.strokes = []; this.redraw(); this.onChange(); }
   get canUndo() { return this.strokes.length > 0; }
 
   /** Bounding box of painted pixels, or null when the canvas is empty. */
