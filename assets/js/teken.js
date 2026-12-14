@@ -62,7 +62,6 @@ document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-go]');
   if (!btn) return;
   let target = btn.dataset.go;
-  if (btn.closest('.topnav') && target === 'vertel' && makerReady()) target = 'teken';
   if (target === 'uitleg') showSlide(0);
   go(target);
 });
@@ -188,6 +187,7 @@ enter.vertel = () => { readForm(); renderLivePass(); };
 const COLORS = [
   ['Inktzwart', '#1f2033'], ['ANWB-blauw', '#1d3787'], ['Geel', '#f6c945'], ['Lichtblauw', '#7bb6e6'],
   ['Roze', '#f2a7c3'], ['Oranje', '#f4a261'], ['Groen', '#7cc79a'], ['Rood', '#e5484d'],
+  ['Paars', '#8e6bc7'], ['Bruin', '#8b5a3c'], ['Grijs', '#9aa3b5'], ['Wit', '#ffffff'],
 ];
 const SIZES = [['Fijn', 8, 7], ['Normaal', 16, 11], ['Dik', 30, 17], ['Kwast', 62, 25]];
 
@@ -320,15 +320,7 @@ function startPreviews() {
 enter.beweging = startPreviews;
 leave.beweging = () => cancelAnimationFrame(previewRaf);
 
-const NAMES = ['Wiebelwagen', 'Turbo-Toos', 'Pechpiet', 'Zoefie', 'Knalpot', 'Bolide Bert', 'Sjeesie', 'Rammelbak', 'Vroemvroem', 'Tuftuf', 'Snelle Jelle', 'Hobbelbob', 'Ronkie', 'Flitsie', 'Pruttel', 'Zwiep'];
 const vname = $('#f-vname');
-$('#name-dice').addEventListener('click', () => {
-  let n;
-  do { n = NAMES[Math.floor(Math.random() * NAMES.length)]; } while (n === vname.value && NAMES.length > 1);
-  vname.value = n;
-  vname.setAttribute('aria-invalid', 'false');
-  $('#e-vname').hidden = true;
-});
 vname.setAttribute('aria-describedby', 'e-vname');
 vname.addEventListener('input', () => { if (vname.value.trim()) { vname.setAttribute('aria-invalid', 'false'); $('#e-vname').hidden = true; } });
 

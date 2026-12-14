@@ -4,14 +4,12 @@ body { min-height: 100vh; display: flex; flex-direction: column; }
 
 /* ---------- Top bar ---------- */
 .topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 1rem clamp(1rem, 4vw, 3rem);
-  border-bottom: var(--line) solid var(--navy);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.2rem clamp(1rem, 4vw, 3rem) .4rem;
   background: var(--bg);
   position: relative; z-index: 5;
 }
-.topnav { display: flex; gap: .6rem; }
-@media (max-width: 760px) { .topnav__extra { display: none; } }
+.topbar .brand__tag { font-size: 1.3rem; }
 
 main { flex: 1; display: flex; flex-direction: column; }
 
@@ -88,21 +86,13 @@ main { flex: 1; display: flex; flex-direction: column; }
 .uitleg { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
 .slides { width: 100%; max-width: 900px; }
 .slide { padding: clamp(1.5rem, 4vw, 2.75rem); display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; animation: step-in .3s ease both; }
-.slide[data-slide="1"] { grid-template-columns: 1fr; }
+.slide[data-slide="1"], .slide[data-slide="2"] { grid-template-columns: 1fr; }
 .slide h2 { margin-bottom: 1rem; }
 .slide p + p { margin-top: .8rem; }
 .slide__pip { margin: 0; display: grid; justify-items: center; gap: .6rem; }
 .slide__pip > div { width: min(190px, 60%); }
-.slide__pip figcaption {
-  font-weight: 800; font-size: .92rem; color: var(--navy); text-align: center; max-width: 16em;
-  background: var(--sky-soft); border: 2.5px solid var(--navy); border-radius: 14px; padding: .5em .9em;
-}
 .slide__theme { font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; color: var(--navy); line-height: 1.15; }
 .slide__note { color: var(--muted); font-size: .95rem; }
-.slide__sticker { display: grid; place-items: center; }
-.slide__sticker .sticker { width: 11rem; height: 11rem; font-size: 1.4rem; }
-.ideas { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.ideas li { font-weight: 800; font-size: .92rem; color: var(--navy); background: var(--butter); border: 2.5px solid var(--navy); border-radius: 999px; padding: .3em .9em; }
 
 .howto { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
 .howto__item { padding: 1.2rem; border: var(--line) solid var(--navy); border-radius: 18px; box-shadow: var(--shadow-m); background: var(--white); }
@@ -120,7 +110,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 @media (max-width: 760px) {
   .slide { grid-template-columns: 1fr; }
   .howto { grid-template-columns: 1fr; }
-  .slide__sticker .sticker { width: 8rem; height: 8rem; font-size: 1.05rem; }
 }
 
 /* ---------- Two column (form + pass) ---------- */
@@ -187,7 +176,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* ---------- Draw step ---------- */
 .draw__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .draw__head h1 { margin: .6rem 0 .4rem; }
-.sticker--draw { flex: none; width: 6.6rem; height: 6.6rem; font-size: .95rem; margin-top: .4rem; }
 .draw__layout { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; margin-top: 1.2rem; align-items: start; }
 .draw__foot .actions { margin-top: 1.4rem; }
 
@@ -268,15 +256,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 @media (max-width: 760px) {
   .draw__layout { grid-template-columns: 1fr; }
   .toolbar { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: .7rem; gap: .7rem; order: 2; }
-  #colors { grid-template-columns: repeat(8, 2.3rem); }
+  #colors { grid-template-columns: repeat(6, 2.3rem); }
   #sizes { grid-template-columns: repeat(4, 2.3rem); }
   .toolbar__group--actions { grid-template-columns: repeat(3, auto); }
   .toolbar__group + .toolbar__group { padding-top: 0; border-top: 0; }
   .swatch, .size { width: 2.3rem; height: 2.3rem; }
-  .sticker--draw { display: none; }
-}
-@media (max-width: 420px) {
-  #colors { grid-template-columns: repeat(4, 2.3rem); }
 }
 
 /* ---------- Beweging ---------- */

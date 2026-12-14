@@ -1,18 +1,18 @@
 import { injectIcons } from './icons.js';
 import { cloud, svgToUrl } from './doodle.js';
 import { Parade, screenLayout } from './parade.js';
-import { REACTIONS, TOPICS, allCharacters, reactionsFor, addReaction, onStoreChange, firstName } from './store.js';
+import { REACTIONS, DEPARTMENTS, TOPICS, allCharacters, reactionsFor, reactionCounts, messagesFor, phrasesFor, fromLabel, addReaction, onStoreChange, firstName } from './store.js';
 
 injectIcons();
 
 const $ = (s) => document.querySelector(s);
+const esc = (s = '') => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const params = new URLSearchParams(location.search);
 const IDLE_MS = (Number(params.get('idle')) || 120) * 1000; // demo: ?idle=15
-const AUTO_CLOSE_S = 25;
+const AUTO_CLOSE_S = 30;
 
 const scene = $('#scene');
 const bubble = $('#bubble');
-const invite = $('#invite');
 const poke = $('#poke');
 
 /* ---------- Clouds ---------- */
@@ -55,7 +55,7 @@ if (newId) {
 
 onStoreChange((msg) => {
   if (msg?.type === 'reset') { location.href = location.pathname; return; }
-  if (msg?.type === 'reaction') { if (openItem) renderReactions(openItem.c, false); return; }
+  if (msg?.type === 'reaction') { if (openItem && compose.step === 'pick') renderCompose(); return; }
   for (const c of allCharacters()) if (!parade.get(c.id)) arrive(c);
 });
 
@@ -63,6 +63,8 @@ onStoreChange((msg) => {
 let openItem = null;
 let closeTimer = null;
 let sentThisOpen = new Set();
+// Reaction composer: pick → phrase → from → done. Everything is a tap, no keyboard.
+let compose = { step: 'pick', r: null, text: '', from: '' };
 
 function open(it) {
   markActive();
@@ -85,7 +87,8 @@ function open(it) {
   $('#b-chips').innerHTML = chips.join('');
   $('#b-msg').textContent = `“${c.message}”`;
   $('#b-sent').textContent = '';
-  renderReactions(c, true);
+  compose = { step: 'pick', r: null, text: '', from: '' };
+  renderCompose();
 
   bubble.hidden = false;
   bubble.style.animation = 'none';
@@ -95,43 +98,94 @@ function open(it) {
   restartTimer();
 }
 
-function renderReactions(c, rebuild) {
-  const counts = reactionsFor(c);
-  const box = $('#b-reactions');
-  if (rebuild) {
-    box.innerHTML = REACTIONS.map((r) => `
-      <button class="react" type="button" data-r="${r.id}" aria-pressed="false">
-        <span class="react__emoji" aria-hidden="true">${r.emoji}</span>
-        <span class="react__label">${r.label}</span>
-        <span class="react__count" aria-label="${counts[r.id]} keer"></span>
-      </button>`).join('');
-  }
-  for (const btn of box.querySelectorAll('.react')) {
-    const n = counts[btn.dataset.r];
-    const countEl = btn.querySelector('.react__count');
-    countEl.textContent = n;
-    countEl.setAttribute('aria-label', `${n} keer`);
+const STEP_LABEL = { phrase: 'Stap 2 van 3', from: 'Stap 3 van 3' };
+
+function renderCompose() {
+  if (!openItem) return;
+  const c = openItem.c;
+  const first = esc(firstName(c.maker.name));
+  const box = $('#b-compose');
+  bubble.dataset.compose = compose.step;
+  const r = REACTIONS.find((x) => x.id === compose.r);
+  const head = (label) => `
+    <div class="compose__head">
+      <button class="compose__back" type="button" data-act="back" aria-label="Terug"><svg class="i"><use href="#i-back"/></svg></button>
+      <p class="compose__label" id="b-react-label">${label}</p>
+      <span class="compose__step">${STEP_LABEL[compose.step] || ''}</span>
+    </div>`;
+
+  if (compose.step === 'pick') {
+    const counts = reactionCounts(c);
+    const msgs = messagesFor(c).slice(0, 2);
+    box.innerHTML = `
+      <div class="compose__head"><p class="compose__label" id="b-react-label">Zeg iets terug tegen ${first}</p><span class="compose__step">Stap 1 van 3</span></div>
+      <div class="reactions" role="group" aria-labelledby="b-react-label">
+        ${reactionsFor(c).map((x) => `
+          <button class="react ${sentThisOpen.has(x.id) ? 'is-sent' : ''}" type="button" data-act="pick" data-r="${x.id}">
+            <span class="react__emoji" aria-hidden="true">${x.emoji}</span>
+            <span class="react__label">${x.label}</span>
+            <span class="react__count" aria-label="${counts[x.id]} keer">${counts[x.id]}</span>
+          </button>`).join('')}
+      </div>
+      <div class="feed">
+        <p class="feed__title">Al gezegd</p>
+        ${msgs.length ? `<ul class="feed__list">${msgs.map((m) => `
+          <li><span class="feed__emoji" aria-hidden="true">${REACTIONS.find((x) => x.id === m.r)?.emoji || '💬'}</span>
+          <span class="feed__text">“${esc(m.text)}”</span><span class="feed__from">${esc(fromLabel(m.from))}</span></li>`).join('')}</ul>`
+        : `<p class="feed__empty">Nog niemand. Jij bent de eerste!</p>`}
+      </div>`;
+  } else if (compose.step === 'phrase') {
+    box.innerHTML = head(`${r.emoji} Wat wil je zeggen?`) + `
+      <div class="phrases" role="group" aria-labelledby="b-react-label">
+        ${phrasesFor(r.id, c).map((t) => `<button class="phrase" type="button" data-act="phrase" data-text="${esc(t)}">${esc(t)}</button>`).join('')}
+      </div>`;
+  } else if (compose.step === 'from') {
+    box.innerHTML = head('Van welke afdeling ben jij?') + `
+      <p class="compose__preview"><span aria-hidden="true">${r.emoji}</span> “${esc(compose.text)}”</p>
+      <div class="depts" role="group" aria-labelledby="b-react-label">
+        ${DEPARTMENTS.map((d) => `<button class="dept ${d === c.maker.department ? 'is-same' : ''}" type="button" data-act="from" data-from="${esc(d)}">${esc(d === 'Een andere afdeling' ? 'Andere afdeling' : d)}</button>`).join('')}
+        <button class="dept dept--anon" type="button" data-act="from" data-from="">Zeg ik liever niet</button>
+      </div>`;
+  } else {
+    box.innerHTML = `
+      <div class="sent">
+        <span class="sent__emoji" aria-hidden="true">${r.emoji}</span>
+        <div>
+          <p class="sent__text">“${esc(compose.text)}”</p>
+          <p class="sent__from">van ${esc(fromLabel(compose.from))}</p>
+          <p class="sent__note"><svg class="i"><use href="#i-check"/></svg> Verstuurd! ${first} krijgt je bericht in de app.</p>
+        </div>
+      </div>
+      <div class="sent__actions">
+        <button class="btn btn--plain" type="button" data-act="again">Nog iets zeggen</button>
+        <button class="btn btn--navy" type="button" data-act="close">Klaar</button>
+      </div>`;
   }
 }
 
-$('#b-reactions').addEventListener('click', (e) => {
-  const btn = e.target.closest('.react');
+$('#b-compose').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]');
   if (!btn || !openItem) return;
   markActive();
   restartTimer();
-  const r = REACTIONS.find((x) => x.id === btn.dataset.r);
   const c = openItem.c;
-  if (!sentThisOpen.has(r.id)) {
-    sentThisOpen.add(r.id);
-    addReaction(c, r.id);
-    renderReactions(c, false);
-    btn.classList.add('is-sent');
-    btn.setAttribute('aria-pressed', 'true');
-    const count = btn.querySelector('.react__count');
-    count.style.animation = 'none'; void count.offsetWidth; count.style.animation = '';
-    $('#b-sent').textContent = `${r.label.replace('!', '').replace('?', '')} is verstuurd. ${firstName(c.maker.name)} ziet je reactie in de app.`;
+  const act = btn.dataset.act;
+  if (act === 'pick') { compose = { step: 'phrase', r: btn.dataset.r, text: '', from: '' }; }
+  else if (act === 'phrase') { compose.text = btn.dataset.text; compose.step = 'from'; }
+  else if (act === 'back') { compose.step = compose.step === 'from' ? 'phrase' : 'pick'; }
+  else if (act === 'again') { compose = { step: 'pick', r: null, text: '', from: '' }; }
+  else if (act === 'close') { close(); return; }
+  else if (act === 'from') {
+    compose.from = btn.dataset.from;
+    compose.step = 'done';
+    sentThisOpen.add(compose.r);
+    addReaction(c, { r: compose.r, text: compose.text, from: compose.from });
+    const r = REACTIONS.find((x) => x.id === compose.r);
+    burst(openItem, r.emoji);
+    $('#b-sent').textContent = `Verstuurd: ${compose.text} ${firstName(c.maker.name)} krijgt je bericht in de app.`;
   }
-  burst(openItem, r.emoji);
+  renderCompose();
+  bubble.querySelector('#b-compose button')?.focus({ preventScroll: true });
 });
 
 function burst(it, emoji) {
@@ -201,7 +255,7 @@ scene.addEventListener('pointerdown', (e) => {
 addEventListener('keydown', (e) => {
   markActive();
   if (e.key === 'Escape') close();
-  if (e.key === 'i' && !e.ctrlKey && !e.metaKey) showIdle(); // demo shortcut
+  if (e.key === 'i' && !e.ctrlKey && !e.metaKey) showIdle(); // demo shortcut: 'Tik op mij!' hint
 });
 
 /* ---------- Idle call to action ---------- */
@@ -219,14 +273,11 @@ function showIdle() {
   if (idle) return;
   idle = true;
   if (openItem) close();
-  renderQR();
-  invite.hidden = false;
   scene.classList.add('is-idle');
   pickPoke();
 }
 function hideIdle() {
   idle = false;
-  invite.hidden = true;
   scene.classList.remove('is-idle');
   hidePoke();
 }
@@ -252,22 +303,3 @@ parade.onFrame(() => {
     poke.style.transform = `translate(${pokeItem.x + pokeItem.w / 2}px, ${y}px) translate(-50%, -100%)`;
   }
 });
-
-let qrDone = false;
-function renderQR() {
-  if (qrDone) return;
-  const url = new URL('../teken/', location.href).href;
-  const box = $('#qr');
-  if (typeof window.qrcode !== 'function') {
-    box.innerHTML = `<p class="qr-fallback">${url}</p>`;
-    return;
-  }
-  const qr = window.qrcode(0, 'M');
-  qr.addData(url);
-  qr.make();
-  const n = qr.getModuleCount();
-  let d = '';
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-  box.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR-code naar de tekenpagina"><path d="${d}" fill="#1d3787"/></svg>`;
-  qrDone = true;
-}

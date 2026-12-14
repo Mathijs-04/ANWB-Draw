@@ -52,30 +52,15 @@
       </div>
       <blockquote class="bubble__msg" id="b-msg"></blockquote>
       <div class="bubble__react">
-        <p class="bubble__label" id="b-react-label">Zeg iets terug</p>
-        <div class="reactions" id="b-reactions" role="group" aria-labelledby="b-react-label"></div>
-        <p class="bubble__sent" id="b-sent" aria-live="polite"></p>
+        <div class="compose" id="b-compose"></div>
+        <p class="sr-only" id="b-sent" aria-live="polite"></p>
       </div>
       <div class="bubble__timer" aria-hidden="true"><span id="b-timer"></span></div>
     </section>
 
-    <aside class="invite" id="invite" hidden aria-labelledby="invite-title">
-      <div class="invite__text">
-        <p class="invite__quiet">Het is even stil hier.</p>
-        <h2 id="invite-title">Teken jij ook mee?</h2>
-        <p>Scan de code, teken een voertuig op je telefoon en zie hem hier binnen een minuut rijden.</p>
-      </div>
-      <div class="invite__qr">
-        <div id="qr"></div>
-        <span>Scan en teken mee</span>
-      </div>
-      <span class="sticker invite__sticker" aria-hidden="true">Wiebelig mag gewoon!</span>
-    </aside>
-
     <div class="toast" id="toast" hidden role="status"></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script type="module" src="../assets/js/scherm.js"></script>
 </body>
 </html>

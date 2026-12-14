@@ -13,11 +13,6 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="ANWB Draw, terug naar start"><span class="brand__tag">ANWB Draw</span></a>
-    <nav class="topnav" aria-label="Hoofdmenu">
-      <button class="pill topnav__extra" type="button" data-go="uitleg">Zo werkt het</button>
-      <a class="pill topnav__extra" href="../scherm/" target="_blank" rel="noopener">Het grote scherm</a>
-      <button class="pill pill--yellow" type="button" data-go="vertel">Begin met tekenen!</button>
-    </nav>
   </header>
 
   <main id="app">
@@ -64,7 +59,6 @@
             </div>
             <figure class="slide__pip">
               <div data-mascot="butter-hat"></div>
-              <figcaption>Hoi, ik ben Pip. Ik reed hier ook ooit voor het eerst rond.</figcaption>
             </figure>
           </article>
 
@@ -93,16 +87,9 @@
             <div class="slide__text">
               <h2>Het thema van december</h2>
               <p class="slide__theme">Ontwerp een nieuw ANWB voertuig.</p>
-              <p>Hoe zou de Wegenwacht er over twintig jaar uitzien? Of bedenk iets wat nog niemand heeft bedacht. Een paar ideeën om mee te beginnen:</p>
-              <ul class="ideas">
-                <li>Een Wegenwacht-scooter met vleugels</li>
-                <li>Een caravan op pootjes</li>
-                <li>Een pechhulp-duikboot</li>
-                <li>Een fietsbus voor je hele team</li>
-              </ul>
+              <p>Hoe zou de Wegenwacht er over twintig jaar uitzien? Of bedenk iets wat nog niemand heeft bedacht.</p>
               <p class="slide__note">Volgende maand is er een nieuw thema. Dan maken de voertuigen plaats voor nieuwe tekeningen.</p>
             </div>
-            <div class="slide__sticker"><span class="sticker">Mooi hoeft niet. Wiebelig mag gewoon!</span></div>
           </article>
         </div>
 
@@ -126,7 +113,7 @@
             <div class="form__row">
               <div class="field">
                 <label class="field__label" for="f-name">Je naam</label>
-                <input class="input" id="f-name" name="name" autocomplete="name" placeholder="Voor- en achternaam" required>
+                <input class="input" id="f-name" name="name" autocomplete="name" placeholder="Bijvoorbeeld Sanne" required>
                 <p class="field__error" id="e-name" hidden>Vul je naam in, dan weten collega's wie je bent.</p>
               </div>
               <div class="field">
@@ -152,7 +139,7 @@
 
             <div class="form__row">
               <div class="field">
-                <label class="field__label" for="f-role">Wat doe je? <small>(mag leeg)</small></label>
+                <label class="field__label" for="f-role">Wat doe je?</label>
                 <input class="input" id="f-role" name="role" placeholder="Bijvoorbeeld wegenwachter of developer">
               </div>
               <div class="field">
@@ -210,7 +197,6 @@
             <h1 id="h-teken" tabindex="-1">Teken je voertuig</h1>
             <p class="lead lead--s">Laat hem naar rechts rijden, dan kijkt hij op het scherm de goede kant op. Dikke lijnen zie je van ver het best.</p>
           </div>
-          <span class="sticker sticker--draw" aria-hidden="true">Wiebelig mag gewoon!</span>
         </div>
 
         <div class="draw__layout">
@@ -258,9 +244,8 @@
             <label class="field__label" for="f-vname">Hoe heet je voertuig?</label>
             <div class="name-row__input">
               <input class="input" id="f-vname" maxlength="22" placeholder="Bijvoorbeeld Wiebelwagen" autocomplete="off">
-              <button class="btn btn--plain" type="button" id="name-dice"><svg class="i"><use href="#i-dice"/></svg> Verzin er een</button>
             </div>
-            <p class="field__error" id="e-vname" hidden>Geef je voertuig een naam. Verzinnen mag ook met de knop.</p>
+            <p class="field__error" id="e-vname" hidden>Geef je voertuig een naam.</p>
           </div>
         </div>
 

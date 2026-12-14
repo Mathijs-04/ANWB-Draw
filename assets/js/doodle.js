@@ -271,6 +271,81 @@ const ARCH = {
     p.line([[30, 104], [210, 104]], 3, INK, 1);
     p.wheel(70, 148, 13).wheel(170, 148, 13);
   },
+  // Wegenwacht-motor met koffer
+  moto(p, c) {
+    p.rect(12, 70, 46, 40, 10, c.box || PASTEL.yellow);
+    p.line([[40, 128], [86, 130]], 5, '#8a94ab');
+    p.line([[184, 138], [166, 76]], 4.4).line([[156, 72], [178, 68]], 4.6);
+    p.poly([[66, 112], [92, 82], [150, 80], [172, 102], [152, 122], [84, 126]], c.body, 1.4);
+    p.rect(52, 86, 56, 14, 7, c.seat || PASTEL.grey, 0.8);
+    p.ell(176, 94, 8, 9, PASTEL.butter, 0.6, 8);
+    p.eyes(126, 98, 0.74, 1);
+    p.smile(128, 112, 12);
+    p.wheel(64, 138, 22).wheel(184, 138, 22);
+  },
+  // Helikopter
+  heli(p, c) {
+    p.line([[118, 50], [118, 24]], 4);
+    p.ell(118, 20, 92, 6, PASTEL.glass, 1, 12);
+    p.poly([[36, 80], [96, 74], [96, 98], [36, 90]], c.body, 1);
+    p.ell(30, 80, 11, 20, c.fin || PASTEL.sky, 0.8, 10);
+    p.line([[100, 132], [96, 150]], 3.6).line([[172, 132], [176, 150]], 3.6);
+    p.line([[74, 152], [198, 152], [210, 142]], 4.2);
+    p.ell(140, 94, 62, 42, c.body, 1.6, 16);
+    p.ell(168, 86, 28, 24, PASTEL.glass, 0.8, 12);
+    p.eyes(168, 84, 0.8, 1);
+    p.smile(172, 106, 12);
+    p.rect(96, 104, 40, 10, 4, c.stripe || PASTEL.butter, 0.6);
+  },
+  // Takelwagen met kraan
+  tow(p, c) {
+    p.line([[44, 92], [44, 40], [20, 28]], 4.6);
+    p.line([[20, 28], [20, 64]], 3).line([[20, 64], [16, 72], [24, 76]], 3.4);
+    p.rect(12, 92, 126, 26, 8, c.bed || PASTEL.grey);
+    p.rect(158, 36, 30, 14, 6, PASTEL.orange, 1);
+    p.rect(130, 48, 90, 94, 22, c.body);
+    p.rect(130, 108, 90, 10, 4, c.stripe || PASTEL.sky, 0.6);
+    p.rect(156, 60, 48, 32, 10, PASTEL.glass, 1);
+    p.eyes(180, 76, 0.8, 1);
+    p.smile(194, 128, 12);
+    p.wheel(50, 142, 18).wheel(104, 142, 18).wheel(182, 142, 20);
+  },
+  // Stoomtreintje met wagon
+  train(p, c) {
+    p.ell(210, 14, 14, 9, '#fff', 1, 10).ell(194, 22, 9, 6, '#fff', 0.8, 8);
+    p.rect(14, 74, 92, 66, 16, c.wagon || PASTEL.butter);
+    p.rect(28, 86, 26, 24, 7, PASTEL.glass, 0.8).rect(64, 86, 26, 24, 7, PASTEL.glass, 0.8);
+    p.line([[104, 126], [122, 126]], 4);
+    p.rect(198, 34, 22, 36, 6, PASTEL.grey, 1);
+    p.rect(120, 40, 54, 102, 16, c.body);
+    p.rect(130, 52, 34, 30, 9, PASTEL.glass, 1);
+    p.rect(162, 68, 70, 74, 26, c.body2 || c.body);
+    p.eyes(206, 96, 0.76, 1);
+    p.smile(208, 118, 12);
+    p.wheel(38, 146, 13).wheel(84, 146, 13).wheel(146, 144, 16).wheel(204, 144, 16);
+  },
+  // Duikboot die door de lucht zwemt
+  sub(p, c) {
+    p.line([[150, 50], [150, 22], [168, 22]], 4);
+    p.rect(118, 42, 50, 30, 10, c.tower || PASTEL.butter);
+    p.line([[22, 96], [8, 96]], 4).ell(8, 96, 5, 16, PASTEL.grey, 0.6, 8);
+    p.ell(122, 96, 100, 40, c.body, 1.6, 16);
+    p.ell(70, 96, 11, 11, PASTEL.glass, 0.6, 10).ell(104, 96, 11, 11, PASTEL.glass, 0.6, 10);
+    p.eyes(178, 90, 0.84, 1);
+    p.smile(184, 110, 12);
+    p.ell(232, 62, 5, 5, '#fff', 0.4, 8).ell(226, 46, 3.5, 3.5, '#fff', 0.3, 8);
+  },
+  // Trekker met grote achterband
+  tractor(p, c) {
+    p.line([[176, 84], [176, 46]], 4.4).ell(176, 40, 7, 5, PASTEL.grey, 0.5, 8);
+    p.rect(44, 34, 72, 68, 16, c.cab || c.body);
+    p.rect(56, 44, 48, 34, 10, PASTEL.glass, 1);
+    p.rect(100, 80, 116, 52, 18, c.body);
+    p.line([[118, 96], [150, 96]], 3, INK, 1).line([[118, 110], [150, 110]], 3, INK, 1);
+    p.eyes(186, 100, 0.8, 1);
+    p.smile(192, 120, 12);
+    p.wheel(72, 122, 40, c.rim || PASTEL.grey).wheel(190, 142, 20);
+  },
 };
 
 export function vehicle(arch, colors = {}, extras = {}, seed = 1) {
